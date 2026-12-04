@@ -11,7 +11,7 @@ export async function loader() {
 export default function MainLayout({ loaderData: { lesson } }: Route.ComponentProps) {
   return (
     <div>
-      <header className="d bg-gradient-to-r from-sky-400 to-indigo-950">
+      <header className="bg-gradient-to-r from-sky-400 to-indigo-950">
         <CenterContent className="border-b py-3">
           <div className="flex justify-between items-center">
             <div className="">

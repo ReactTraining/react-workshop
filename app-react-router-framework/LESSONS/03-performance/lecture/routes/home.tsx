@@ -6,7 +6,7 @@ import type { Route } from './+types/home'
 
 export async function loader() {
   const products = (await fetch('http://localhost:3333/products').then((res) =>
-    res.json()
+    res.json(),
   )) as ProductType[]
 
   return { products }
@@ -41,7 +41,8 @@ export default function Index({ loaderData: { products } }: Route.ComponentProps
                   {/* prefetch="intent" */}
                   {/* prefetch="viewport" */}
                   {/* prefetch="render" */}
-                  <Link prefetch="none" to={product.id.toString()} className="button">
+
+                  <Link to={product.id.toString()} className="button">
                     View
                   </Link>
                 </div>

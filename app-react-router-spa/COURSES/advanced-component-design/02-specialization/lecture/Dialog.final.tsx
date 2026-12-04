@@ -34,7 +34,7 @@ export function DialogConfirm({
   return (
     <Dialog open={isOpen} onClose={onCancel}>
       <DialogTitle className="font-bold">{title}</DialogTitle>
-      <p>{children}</p>
+      {children}
       <div className="flex gap-4">
         <button className="button" onClick={onConfirm}>
           Yes

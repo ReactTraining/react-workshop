@@ -17,7 +17,7 @@ export async function action({ request }: ActionFunctionArgs) {
   const quantity = parseInt(formData.get('quantity') as string)
 
   if (request.method === 'POST') {
-    return await addToCart(request, productId, quantity)
+    return await addToCart(request, productId, quantity).then(sleep(200))
   } else if (request.method === 'DELETE') {
     return await removeFromCart(request, productId)
   }

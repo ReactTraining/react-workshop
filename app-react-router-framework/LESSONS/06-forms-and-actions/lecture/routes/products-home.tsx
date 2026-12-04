@@ -13,20 +13,24 @@ import type { LoaderData as RouteLoaderData } from './products-layout'
 import { sleep } from '~/utils/helpers'
 import type { Route } from './+types/products-home'
 
-// async function addToCart(productId: number) {
-//   console.log('add product', productId)
-//   return Promise.resolve('').then(sleep(2000))
-// }
+async function addToCart(productId: number) {
+  console.log('add product', productId)
+  return Promise.resolve('').then(sleep(5000))
+}
 
-// async function removeFromCart(productId: number) {
-//   console.log('remove product', productId)
-//   return Promise.resolve('').then(sleep(3000))
-// }
+async function removeFromCart(productId: number) {
+  console.log('remove product', productId)
+  return Promise.resolve('').then(sleep(3000))
+}
 
 export async function action({ request }: ActionFunctionArgs) {
   const formData = await request.formData()
-  const productId = formData.get('productId')
-  console.log('product', productId)
+  const productId = parseInt(formData.get('productId') as string)
+
+  if (request.method === 'POST') {
+    addToCart(productId)
+  } else {
+  }
 
   // addToCart commits to the cookie so we need to return special headers.
   // Without the return, it wont work
@@ -44,15 +48,11 @@ export async function loader({ request }: LoaderFunctionArgs) {
 export default function Page({ loaderData: { cart } }: Route.ComponentProps) {
   const { products } = useRouteLoaderData<RouteLoaderData>('routes/products-layout')!
 
-  function addToCart(productId: number) {
-    // fetch('/', {
-    //   method: 'post',
-    //   headers: {
-    //     'Content-Type': 'application/json',
-    //   },
-    //   body: JSON.stringify({ productId }),
-    // })
-  }
+  const addFetcher = useFetcher()
+  addFetcher.state
+
+  const removeFetcher = useFetcher()
+  removeFetcher.state
 
   return (
     <Tiles>
@@ -76,17 +76,10 @@ export default function Page({ loaderData: { cart } }: Route.ComponentProps) {
                 <b className="block">${product.price}</b>
               </div>
               <div className="flex gap-2">
-                <button
-                  // This is the more "SPA way" of doing things. We handle a
-                  // click and submit a XHR/fetch request
-                  onClick={() => addToCart(product.id)}
-                  className="button button-outline whitespace-nowrap"
-                  type="submit"
-                  aria-label="Add To Cart"
-                >
-                  <Icon name="cart" /> {quantityInCart > 0 && quantityInCart}
-                </button>
-                <button className="button">Remove</button>
+                <removeFetcher.Form method="DELETE">
+                  <input type="hidden" name="productId" value={product.id} />
+                  <button className="button">Remove</button>
+                </removeFetcher.Form>
               </div>
             </div>
           </div>
@@ -96,19 +89,15 @@ export default function Page({ loaderData: { cart } }: Route.ComponentProps) {
   )
 }
 
-// type AddProps = {
-//   productId: number
-//   quantityInCart?: number
-// }
+type AddProps = {
+  productId: number
+  quantityInCart?: number
+}
 
-// function AddToCart({ productId, quantityInCart = 0 }: AddProps) {
+function AddToCart({ productId, quantityInCart = 0 }: AddProps) {}
 
-// }
+type RemoveProps = {
+  productId: number
+}
 
-// type RemoveProps = {
-//   productId: number
-// }
-
-// function RemoveFromCart({ productId }: RemoveProps) {
-
-// }
+function RemoveFromCart({ productId }: RemoveProps) {}

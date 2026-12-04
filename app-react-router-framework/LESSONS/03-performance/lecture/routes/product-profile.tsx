@@ -24,7 +24,10 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
 
   if (!product) throw new Response('Not found', { status: 404 })
   const limit = 3
-  const relatedProductsPromise = getRelatedProducts(product.brand, limit, [productId]).then(sleep())
+
+  const relatedProductsPromise = getRelatedProducts(product.brand, limit, [productId]).then(
+    sleep(4000),
+  )
 
   return data(
     {
@@ -37,7 +40,7 @@ export const loader = async ({ params }: LoaderFunctionArgs) => {
       headers: {
         'Cache-Control': `public, max-age=${CACHE_TIME}, s-maxage=${CACHE_TIME}`,
       },
-    }
+    },
   )
 }
 
