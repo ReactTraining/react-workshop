@@ -10,7 +10,7 @@ function App() {
 
   return (
     <LessonBody>
-      <Disclosure onChange={() => setOpen(!open)}>
+      <Disclosure open={open} onChange={() => setOpen(!open)}>
         <DisclosureButton>
           {open ? <FaAngleDown /> : <FaAngleRight />}
           <span>Click Me</span>

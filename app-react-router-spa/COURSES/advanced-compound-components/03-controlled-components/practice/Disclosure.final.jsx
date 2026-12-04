@@ -30,9 +30,7 @@ export function Disclosure({
     panelId,
     onSelect: () => {
       onChange && onChange(!isOpen)
-      if (!isControlled) {
-        setIsOpen(!isOpen)
-      }
+      setIsOpen(!isOpen)
     },
   }
 

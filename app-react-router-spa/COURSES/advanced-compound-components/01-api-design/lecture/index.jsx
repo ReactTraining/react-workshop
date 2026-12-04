@@ -6,11 +6,11 @@ import { Disclosure, DisclosureButton, DisclosurePanel } from './Disclosure'
 import './styles.css'
 
 function App() {
-  // const [isOpen, setIsOpen] = useState(true)
+  const [isOpen, setIsOpen] = useState(true)
 
   return (
     <LessonBody>
-      <Disclosure>
+      <Disclosure onChange={setIsOpen}>
         <DisclosureButton>
           {(isOpen) => {
             return (
