@@ -82,11 +82,22 @@ export function DatePicker({
 *****************************************/
 
 type Offset = -1 | 0 | 1
-type DatePickerCalendarProps = {
-  offset?: Offset
+
+export type DayInfo = {
+  date: D
+  day: number
+  isToday: boolean
+  isPast: boolean
+  isSelected: boolean
+  isBetween: boolean
 }
 
-export function DatePickerCalendar({ offset = 0 }: DatePickerCalendarProps) {
+type DatePickerCalendarProps = {
+  offset?: Offset
+  renderDay?: (info: DayInfo) => React.ReactNode
+}
+
+export function DatePickerCalendar({ offset = 0, renderDay }: DatePickerCalendarProps) {
   const { baseMonthFirst, selectDate, selectedDates } = use(Context)
   // The first day of the base month
   const theFirst = offset === 0 ? baseMonthFirst : baseMonthFirst.add(offset, 'month')
@@ -121,27 +132,29 @@ export function DatePickerCalendar({ offset = 0 }: DatePickerCalendarProps) {
 
           const selectedFirst = selectedDates[0] && date.isSame(selectedDates[0], 'day')
           const selectedLast = selectedDates[1] && date.isSame(selectedDates[1], 'day')
-          const selected = selectedFirst || selectedLast
+          const isSelected = Boolean(selectedFirst || selectedLast)
           const isToday = today.isSame(date, 'day')
           const isPast = today.isAfter(date, 'day')
 
-          const between =
+          const isBetween =
             selectedDates.length === 2 && date.isBetween(selectedDates[0], selectedDates[1])
 
           return (
             <div
               key={day}
               data-datepicker-calendar-box=""
-              data-selected={selected ? '' : undefined}
+              data-selected={isSelected ? '' : undefined}
               data-selected-first={selectedFirst ? '' : undefined}
               data-selected-last={selectedLast ? '' : undefined}
               data-today={isToday ? '' : undefined}
               data-past={isPast ? '' : undefined}
-              data-between={between ? '' : undefined}
+              data-between={isBetween ? '' : undefined}
               onClick={() => selectDate(date)}
               role="button"
             >
-              <time dateTime={timeStamp}>{day}</time>
+              <time dateTime={timeStamp}>
+                {renderDay ? renderDay({ date, day, isToday, isPast, isSelected, isBetween }) : day}
+              </time>
             </div>
           )
         })}
