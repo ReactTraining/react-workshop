@@ -1,3 +1,5 @@
+'use client'
+
 import { useState, useActionState } from 'react'
 import { login } from '@/utils/login'
 import { type ActionState, loginAction as serverLoginAction } from './loginAction'
@@ -20,32 +22,19 @@ import { SubmitButton } from './SubmitButton'
 // https://react.dev/reference/react/useActionState
 
 export function LoginForm() {
-  // const [pending, setPending] = useState(false)
-  // const [error, setError] = useState('')
+  const [state, loginAction, pending] = useActionState<ActionState, FormData>(serverLoginAction, {
+    user: null,
+    error: '',
+  })
 
-  async function loginAction(formData: FormData) {
-    'use server'
-    const username = formData.get('username') as string
-    const password = formData.get('password') as string
-
-    try {
-      const user = await login(username, password)
-      console.log('Server', user)
-    } catch (err) {
-      console.log('ERR', err)
-    }
-  }
-
-  // const [state, loginAction, pending] = useActionState<ActionState, FormData>(serverLoginAction, {
-  //   user: null,
-  //   error: '',
-  // })
+  const { user, error } = state
 
   return (
     <form action={loginAction} className="space-y-3 max-w-96">
-      {/* {error && <div className="text-red-800">{error}</div>} */}
+      {error && <div className="text-red-800">{error}</div>}
+      {user && <div className="text-green-800">{JSON.stringify(user)}</div>}
       <div>
-        <label htmlFor="username">Username</label>
+        <label htmlFor="username">Username..</label>
         <input
           name="username"
           id="username"
@@ -70,7 +59,7 @@ export function LoginForm() {
       {/* <button type="submit" className="button" disabled={pending}>
         {!pending ? 'Login' : '...'}
       </button> */}
-      {/* <SubmitButton>Login</SubmitButton> */}
+      <SubmitButton>Login</SubmitButton>
     </form>
   )
 }

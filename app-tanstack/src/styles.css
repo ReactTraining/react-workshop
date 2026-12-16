@@ -42,6 +42,19 @@ img {
   box-shadow: 0 3px 12px #32261c20, 0 0 1px #32261c55;
 }
 
+.login { display: grid; gap: 1rem; max-width: 24rem; }
+.login input {
+  display: block;
+  width: 100%;
+  margin-top: .25rem;
+  padding: .65rem;
+  border: 1px solid #51625c;
+  border-radius: .35rem;
+  background: #fffefa;
+  color: inherit;
+  font: inherit;
+}
+
 button {
   padding: .7rem 1.2rem;
   border: 1px solid #192f2a;
@@ -58,7 +71,7 @@ button:disabled { opacity: .6; cursor: wait; }
 
 @media (max-width: 760px) {
   .catalog, .detail { grid-template-columns: 1fr; gap: 2rem; }
-  .item { flex-wrap: wrap; }
+  header, .item { flex-wrap: wrap; }
   .brand { font-size: 1.3rem; }
   header, nav, .item a { gap: .65rem; }
 }

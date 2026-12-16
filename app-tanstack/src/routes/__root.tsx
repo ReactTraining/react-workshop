@@ -53,6 +53,7 @@ function Layout() {
         <nav>
           <Link to="/" activeOptions={{ exact: true }}>Prints</Link>
           <Link to="/cart" aria-live="polite">Cart ({cart.length})</Link>
+          <Link to="/login">Login</Link>
         </nav>
       </header>
       <main>
