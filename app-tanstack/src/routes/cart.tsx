@@ -1,15 +1,14 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { CartButton } from '../CartButton'
-import { Route as RootRoute } from './__root'
+import { useCart } from '../CartContext'
 
 export const Route = createFileRoute('/cart')({
   component: Cart,
 })
 
 function Cart() {
-  // The header already needs this data, so read the same loader instead of fetching twice.
-  const cart = RootRoute.useLoaderData()
-  const total = cart.reduce((sum, product) => sum + product.price, 0)
+  const { cart } = useCart()
+  const total = cart.reduce((sum, product) => sum + product.price * product.quantity, 0)
 
   return (
     <>
@@ -21,8 +20,8 @@ function Cart() {
             <img src={`/${product.id}.svg`} alt="" />
             <h2>{product.name}</h2>
           </Link>
-          <span>${product.price}</span>
-          <CartButton productId={product.id} />
+          <span>{product.quantity} × ${product.price} = ${product.quantity * product.price}</span>
+          <CartButton product={product} />
         </article>
       ))}
       {cart.length > 0 && <h2>Subtotal: ${total}</h2>}

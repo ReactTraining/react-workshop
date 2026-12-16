@@ -23,7 +23,7 @@ function Product() {
         <p>{product.description}</p>
         <p>12 × 16 inches · Archival pigment on cotton paper · Unframed</p>
         <h2>${product.price}</h2>
-        <CartButton key={product.id} productId={product.id} />
+        <CartButton product={product} />
       </div>
     </div>
   )

@@ -24,7 +24,7 @@ function Catalog() {
                 <span>${product.price}</span>
               </div>
             </Link>
-            <CartButton productId={product.id} />
+            <CartButton product={product} />
           </article>
         ))}
       </div>

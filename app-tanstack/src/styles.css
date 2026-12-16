@@ -55,6 +55,8 @@ img {
   font: inherit;
 }
 
+.cart-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.cart-buttons button { padding-inline: .8rem; font-variant-numeric: tabular-nums; }
 button {
   padding: .7rem 1.2rem;
   border: 1px solid #192f2a;

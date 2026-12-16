@@ -29,24 +29,33 @@ export const getProduct = createServerFn({ method: 'GET' })
     if (typeof id !== 'string') throw new Error('Invalid product ID')
     return id
   })
-  .handler(({ data }) => products.find(product => product.id === data) ?? null)
+  .handler(({ data }) => products.find((product) => product.id === data) ?? null)
 
-// One copy per print. Each has its own cookie so independent writes don't overwrite each other.
+export type Product = (typeof products)[number]
+
+// Each print has its own quantity cookie.
 export const getCart = createServerFn({ method: 'GET' }).handler(() =>
-  products.filter(product => getCookie(`fieldwork-${product.id}`) === '1'),
+  products.flatMap((product) => {
+    const quantity = Number(getCookie(`fieldwork-${product.id}`))
+    return Number.isSafeInteger(quantity) && quantity > 0 ? [{ ...product, quantity }] : []
+  }),
 )
 
 export const updateCart = createServerFn({ method: 'POST' })
-  .validator((input: { productId: string; add: boolean }) => {
-    if (!products.some(product => product.id === input?.productId) || typeof input.add !== 'boolean') {
+  .validator((input: { productId: string; quantity: number }) => {
+    if (
+      !products.some((product) => product.id === input?.productId) ||
+      !Number.isSafeInteger(input.quantity) ||
+      input.quantity < 0
+    ) {
       throw new Error('Invalid cart update')
     }
     return input
   })
   .handler(({ data }) => {
     const key = `fieldwork-${data.productId}`
-    if (data.add) {
-      setCookie(key, '1', { httpOnly: true, sameSite: 'lax', path: '/' })
+    if (data.quantity > 0) {
+      setCookie(key, String(data.quantity), { httpOnly: true, sameSite: 'lax', path: '/' })
     } else {
       deleteCookie(key, { path: '/' })
     }

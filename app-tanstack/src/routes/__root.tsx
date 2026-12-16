@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
+import { CartProvider, useCart } from '../CartContext'
 import { getCart } from '../shop'
 import styles from '../styles.css?url'
 
@@ -41,7 +42,7 @@ function Layout() {
   const cart = Route.useLoaderData()
 
   return (
-    <>
+    <CartProvider cart={cart}>
       <header>
         <Link to="/" className="brand">
           <svg width="34" height="30" viewBox="0 0 34 30" fill="currentColor" aria-hidden="true">
@@ -52,13 +53,19 @@ function Layout() {
         </Link>
         <nav>
           <Link to="/" activeOptions={{ exact: true }}>Prints</Link>
-          <Link to="/cart" aria-live="polite">Cart ({cart.length})</Link>
+          <CartLink />
           <Link to="/login">Login</Link>
         </nav>
       </header>
       <main>
         <Outlet />
       </main>
-    </>
+    </CartProvider>
   )
+}
+
+function CartLink() {
+  const { cart } = useCart()
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0)
+  return <Link to="/cart" aria-live="polite">Cart ({count})</Link>
 }

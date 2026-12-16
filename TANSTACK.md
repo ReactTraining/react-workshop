@@ -16,9 +16,10 @@ npm run dev
 ```
 
 This is a standalone app. It doesn't use the workshop CLI, a separate API, or a database.
-Open `/`, add **Blue Hour**, click the print to visit `/products/blue-hour`, then remove it
-on `/cart`. Watch the header count and the buttons. The cart lives in session cookies,
-with one copy allowed per print.
+Open `/` and quickly click **Add to cart** three times for **Blue Hour**. The button and
+header should both show 3. Visit `/products/blue-hour`, then open `/cart` to see the
+$126 subtotal. **Remove** clears all copies of that print. Each print's quantity lives
+in its own session cookie.
 
 **TanStack Router** provides routes, loaders, and a cache for loader data.
 **TanStack Start** adds server rendering and server functions. Together they're the
@@ -40,9 +41,9 @@ reads `params.productId` and calls `getProduct({ data: params.productId })`. On 
 that's a direct call. From the browser, Start makes a request to run the handler on the
 server. The component gets the typed result with `Route.useLoaderData()`.
 
-The [root route](app-tanstack/src/routes/__root.tsx) loads the cart. The header,
-buttons, and [cart page](app-tanstack/src/routes/cart.tsx) all read that same loader
-result. `RootRoute.useLoaderData()` is similar to `useRouteLoaderData('root')` in RR.
+The [root route](app-tanstack/src/routes/__root.tsx) loads the cart and passes it to
+`CartProvider`. The header, buttons, and [cart page](app-tanstack/src/routes/cart.tsx)
+read the same optimistic version of that loader result with `useCart()`.
 
 ## Actions and mutations: what replaces `fetcher.Form`?
 
@@ -51,19 +52,21 @@ In the React Router workshop, a product button can submit a `fetcher.Form` to th
 The URL selects the action, `request.formData()` supplies the input, and the fetcher
 tracks the submission.
 
-In Start, the button **imports the function it wants to call**. There's no route
+In Start, the cart provider **imports the function it wants to call**. There's no route
 `action` export, and `/cart` doesn't have to handle the write. Follow one click:
 
-1. [CartButton.tsx](app-tanstack/src/CartButton.tsx) uses React's `useActionState`
-   for each form's pending and error state. The lowercase `<form action={submit}>`
-   calls a React function, not a route action.
-2. `useServerFn(updateCart)` gives the component a callable function that also handles
-   Start redirects. It passes `{ productId, add }` as `data` without navigating.
+1. [CartButton.tsx](app-tanstack/src/CartButton.tsx) uses a React form action to call
+   `setQuantity` with the displayed quantity plus one, or zero for **Remove**.
+2. [CartContext.tsx](app-tanstack/src/CartContext.tsx) uses `useOptimistic` to show
+   the new quantity immediately. `useActionState` queues saves in click order, so an
+   older response can't overwrite a newer one. `useServerFn(updateCart)` sends
+   `{ productId, quantity }` as `data` without navigating.
 3. [shop.ts](app-tanstack/src/shop.ts) defines `updateCart` with
    `createServerFn({ method: 'POST' })`. Its validator checks the input and its handler
    sets or removes the cookie.
-4. Back in the button, `await router.invalidate({ sync: true })` refreshes the loader
-   data before the form finishes pending.
+4. Back in the provider, `await router.invalidate({ sync: true })` refreshes the loader
+   data before the action finishes. Applying a quantity like `3` instead of a change
+   like `+1` keeps the optimistic count correct when fresh data arrives mid-click.
 
 That combination covers this use of `useFetcher`. `useServerFn` alone doesn't track
 pending state or revalidate loaders. This particular form also needs JavaScript; it
@@ -83,9 +86,9 @@ On the product page that includes both the cart and the product. We use `sync: t
 wait for fresh data. If only the cart needs refreshing, you can narrow the invalidation
 with `filter: match => match.routeId === RootRoute.id`.
 
-**Try it:** Comment out the `router.invalidate` line in `CartButton.tsx`, then add a
-print. The server sets the cookie, but the header still shows the old count. Reload the
-page and the print is there. That's the step RR normally handles for you.
+**Try it:** Comment out the `router.invalidate` line in `CartContext.tsx`, then add a
+print. The optimistic count goes back to the old loader value when the save finishes.
+Reload the page and the print is there. That's the step RR normally handles for you.
 
 ## When would I add TanStack Query?
 
