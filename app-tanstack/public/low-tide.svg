@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" preserveAspectRatio="xMidYMid slice">
+  <filter id="grain"><feTurbulence baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter>
+  <path fill="#f7dfaa" d="M0 0h360v480H0z"/>
+  <circle cx="237" cy="157" r="75" fill="#ef713e"/>
+  <path fill="#478e83" d="M0 185h360v295H0z"/>
+  <path fill="#91b29a" d="M0 229q162-34 360 4v247H0z"/>
+  <path fill="#f7dfaa" d="M0 238q130-24 272 0Q97 223 0 254zm181 31 179-18v229H0V323z"/>
+  <path fill="#1b635e" d="M0 243q253 57 360 19C122 277 201 310 0 330z"/>
+  <path fill="#eaa25b" d="M0 350c164-17 144-70 360-72v202H0z"/>
+  <path fill="#f7dfaa" d="M0 455q149-133 360-141v166H0z"/>
+  <path fill="#456643" d="M0 113l112 49 18 45 57 20L0 252z"/>
+  <path fill="#153f37" d="M0 151l63 44 32 1 17 31 79 9-191 31zm360 175-38 30-74 7-34 34-145 34-69 49h360z"/>
+  <path stroke="#153f37" stroke-width="4" fill="none" d="M63 78q15-2 24 10 4-14 21-16m8 29q10-1 17 7 5-10 14-10"/>
+  <path filter="url(#grain)" opacity=".24" d="M0 0h360v480H0z"/>
+</svg>
