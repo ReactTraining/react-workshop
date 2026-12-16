@@ -5,6 +5,7 @@ import {
   useActionState,
   useOptimistic,
   useRef,
+  use,
 } from 'react'
 import { useFormStatus } from 'react-dom'
 import { addMessage, makeTempId, saveUser } from './helpers/mockServer'
@@ -41,23 +42,26 @@ type Message = {
 export function App() {
   const messageRef = useRef<HTMLInputElement>(null!)
   const [messages, setMessages] = useState<Message[]>([])
-  const [pending, setPending] = useState(false)
 
-  // const [pending, startTransition] = useTransition()
+  const [pending, startTransition] = useTransition()
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
-    setPending(true)
+
     const formData = new FormData(e.target)
     messageRef.current.value = ''
     messageRef.current.focus()
     console.log('start')
 
-    const res = await addMessage(formData.get('messageText') as string)
-    const { message: newMessage } = await res.json()
-    console.log('resolve', messages)
-    setMessages(messages.concat(newMessage))
-    setPending(false)
+    startTransition(async () => {
+      const res = await addMessage(formData.get('messageText') as string)
+      const { message: newMessage } = await res.json()
+      console.log('resolve', messages)
+      // setMessages(messages.concat(newMessage))
+      setMessages((currentMessages) => {
+        return currentMessages.concat(newMessage)
+      })
+    })
   }
 
   return (

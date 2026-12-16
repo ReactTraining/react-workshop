@@ -1,33 +1,44 @@
 import { useRef, useEffect, useMemo } from 'react'
 
-function Tweet({ id }) {
+const queueRenders = []
+
+function Tweet({ id, options }) {
   const tweetRef = useRef()
 
   useEffect(() => {
     function renderTweet() {
-      const options = {} // if we were to want to pass options
       window.twttr.widgets.createTweetEmbed(id, tweetRef.current, options)
     }
 
-    let script = document.createElement('script')
-    script.setAttribute('src', '//platform.twitter.com/widgets.js')
-    document.body.appendChild(script)
-    // When this script loads, the twitter API will be at `window.twttr`
-    script.onload = () => {
+    if (window.twttr === undefined) {
+      if (queueRenders.length === 0) {
+        let script = document.createElement('script')
+        script.setAttribute('src', '//platform.twitter.com/widgets.js')
+        document.body.appendChild(script)
+        script.onload = () => {
+          queueRenders.forEach((fn) => {
+            fn()
+          })
+        }
+      }
+      queueRenders.push(renderTweet)
+    } else {
       renderTweet()
     }
-  }, [id])
+  }, [id, options])
 
   return <div ref={tweetRef} className="flex-1" />
 }
 
 export function Page({ theme }) {
-  const options = { theme }
+  const options = useMemo(() => {
+    return { theme }
+  }, [theme])
 
   return (
     <div className="flex gap-6">
-      <Tweet id="1274126046648864768" />
-      <Tweet id="1294327194009952256" />
+      <Tweet id="1274126046648864768" options={options} />
+      <Tweet id="1294327194009952256" options={options} />
     </div>
   )
 }

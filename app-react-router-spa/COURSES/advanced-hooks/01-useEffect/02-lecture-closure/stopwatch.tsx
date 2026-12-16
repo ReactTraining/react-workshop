@@ -6,14 +6,23 @@ export function App() {
   const [seconds, setSeconds] = useState(0)
 
   useEffect(() => {
+    // data fetching (async) promise
+    // set state
+  })
+
+  useEffect(() => {
     if (active) {
-      setInterval(() => {
+      const id = setInterval(() => {
         console.log('Set Seconds')
-        setSeconds(seconds + 1)
+
+        setSeconds((currentSeconds) => {
+          return currentSeconds + 1
+        })
       }, 1000)
+      return () => {
+        clearInterval(id)
+      }
     }
-    // Show what happens when we add seconds to
-    // the dep array, or leave it out ?
   }, [active])
 
   return (

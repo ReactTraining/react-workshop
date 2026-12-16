@@ -12,14 +12,11 @@ function useQuery(query: string) {
   const sub = (cb: any) => {
     const media = window.matchMedia(query)
     media.addEventListener('change', cb)
-    console.log('subscribe')
+
     return () => {
-      console.log('unsubscribe')
       media.removeEventListener('change', cb)
     }
   }
-
-  console.log('re-render')
 
   function getSnapshot() {
     return window.matchMedia(query).matches

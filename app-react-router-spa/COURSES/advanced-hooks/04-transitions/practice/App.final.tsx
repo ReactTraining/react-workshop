@@ -6,7 +6,7 @@ export function App() {
 
   const [pending, start] = useTransition()
   function onChange(index: number) {
-    setNextTabIndex(index)
+    setNextTabIndex(index) // high
     start(() => {
       setTabIndex(index)
     })
@@ -28,9 +28,9 @@ export function App() {
       <div>
         {!pending ? (
           <>
-            {tabIndex === 0 && <div>First Tab</div>}
-            {tabIndex === 1 && <SlowContent />}
-            {tabIndex === 2 && <div>Last Tab</div>}
+            {nextTabIndex === 0 && <div>First Tab</div>}
+            {nextTabIndex === 1 && <SlowContent />}
+            {nextTabIndex === 2 && <div>Last Tab</div>}
           </>
         ) : (
           'Loading...'
